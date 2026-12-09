@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Amber Coffee</title>
+<meta name="claude:search" content="Mobile ordering app for Amber Coffee, a honey-based drinks café at three UiTM campuses. Students pick a branch, tap drinks with real photos into a cart, choose pickup or delivery to their college, time and payment, then send the order through WhatsApp. Cute burnt orange and warm milk app with a fox logo, bottom tabs, bouncy add-to-cart and install-to-home-screen help, like a café ordering app.">
+<meta name="theme-color" content="#D64614">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Amber">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@600;700;800;900&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE cute, cheerful, dead simple: a friendly fox barista for students in a hurry
+   IDEA the Amber cup sleeve and order slip: orange checker strip, warm milk paper, big round buttons
+   PICTURE real drink photos on soft coloured "pillows"; a fox peeking at the top; honey drop flies to the bag
+   COLOUR brand guide: burnt orange #D64614, warm milk #E1D3C1, off-white #FCF8F2, black; matcha #C5CC62, chocolate #68463E
+   TYPE brand guide: Figtree for titles, Manrope for text. LAYOUT one phone column, bottom tabs; on desktop the phone sits on a checker field */
+:root{color-scheme:light;--org:#d64614;--org2:#b93a0e;--milk:#e1d3c1;--paper:#fcf8f2;--ink:#1b120d;--soft:#6b5547;--choc:#68463e;--matcha:#c5cc62;--blue:#80e3f9;--line:rgba(104,70,62,.16);--card:#fff;--r:24px;--tabh:72px}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--paper)}
+body{margin:0;color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;background:var(--paper);overflow-x:clip}
+h1,h2,h3{font-family:Figtree,system-ui,sans-serif;font-weight:800;line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+p{margin:0}
+img{display:block;max-width:100%}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--org);outline-offset:2px;border-radius:12px}
+.check{background:conic-gradient(var(--org) 25%,var(--paper) 0 50%,var(--org) 0 75%,var(--paper) 0) 0 0/20px 20px}
+@media(min-width:700px){body{background:conic-gradient(#f3e3d3 25%,var(--paper) 0 50%,#f3e3d3 0 75%,var(--paper) 0) 0 0/64px 64px}.app{box-shadow:0 0 0 1px var(--line),0 30px 80px rgba(104,70,62,.25)}}
+.app{position:relative;max-width:460px;margin:0 auto;min-height:100dvh;background:var(--paper);padding-bottom:calc(var(--tabh) + env(safe-area-inset-bottom) + 20px)}
+/* top bar */
+.top{position:sticky;top:0;z-index:15;background:rgba(252,248,242,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:calc(env(safe-area-inset-top) + 10px) 18px 10px;display:flex;align-items:center;gap:10px}
+.top .logo{height:34px;width:auto;margin-right:auto}
+.status{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;background:#fff;border:1px solid var(--line);border-radius:99px;padding:7px 12px;white-space:nowrap}
+.dot{width:9px;height:9px;border-radius:50%;background:#b9a99c}
+.dot.on{background:#3aa655;box-shadow:0 0 0 0 rgba(58,166,85,.5);animation:ping 2s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 8px rgba(58,166,85,0)}100%{box-shadow:0 0 0 0 rgba(58,166,85,0)}}
+.strip{height:10px}
+.pad{padding:0 18px}
+/* hello */
+.hello{position:relative;margin:16px 18px 0;background:var(--org);color:#fff;border-radius:var(--r);padding:22px 130px 22px 22px;overflow:hidden;min-height:150px}
+.hello h1{font-size:28px}
+.hello p{margin-top:8px;font-size:14.5px;opacity:.92;max-width:15em}
+.hello .fox{position:absolute;right:-18px;bottom:-26px;width:150px;animation:peek 4s ease-in-out infinite;transform-origin:bottom}
+@keyframes peek{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(5deg) translateY(-4px)}}
+.hello .bub{position:absolute;right:104px;top:16px;background:#fff;color:var(--org);font:800 12px Figtree,sans-serif;padding:5px 10px;border-radius:14px 14px 14px 4px;animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.lbl{font:700 13px Manrope,sans-serif;color:var(--soft);margin:20px 0 8px}
+.seg{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.seg::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:44px;padding:0 16px;border-radius:99px;background:#fff;border:1.5px solid var(--line);font-weight:700;font-size:14.5px;white-space:nowrap;transition:transform .15s,background .2s}
+.chip:active{transform:scale(.95)}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.seg.fill .chip{flex:1}
+/* small cards on home */
+.mini{display:flex;align-items:center;gap:12px;margin:14px 18px 0;background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:12px 14px}
+.mini img{width:44px;height:44px;flex:none}
+.mini div{flex:1;font-size:14px}
+.mini b{display:block;font:800 15px Figtree,sans-serif}
+.mini .go{flex:none;min-height:40px;padding:0 14px;border-radius:99px;background:var(--org);color:#fff;font-weight:800;font-size:14px}
+.mini .x{flex:none;width:32px;height:32px;border-radius:50%;color:var(--soft);font-size:20px;line-height:1}
+/* menu grid */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:14px 18px 0}
+.drink{position:relative;background:var(--card);border-radius:var(--r);padding:10px 10px 12px;box-shadow:0 1px 0 var(--line),0 8px 20px rgba(104,70,62,.07);text-align:left;display:flex;flex-direction:column}
+.drink .ph{aspect-ratio:1;border-radius:18px;display:grid;place-items:center;overflow:hidden;background:#f6ece1}
+.drink.matcha .ph{background:#eef0cf}.drink.coklat .ph{background:#efe1d9}
+.drink .ph img{width:86%;height:86%;object-fit:contain;transition:transform .3s}
+.drink:active .ph img{transform:scale(.94) rotate(-3deg)}
+.drink h3{font-size:15px;margin:10px 4px 2px;line-height:1.2}
+.drink small{margin:0 4px;color:var(--soft);font-size:12.5px;font-weight:600}
+.drink .tag{position:absolute;left:16px;top:16px;background:var(--org);color:#fff;font:800 11px Figtree,sans-serif;padding:3px 9px;border-radius:99px}
+.drink .n{position:absolute;right:16px;top:16px;min-width:26px;height:26px;border-radius:99px;background:var(--ink);color:#fff;font:800 13px/26px Figtree,sans-serif;text-align:center;padding:0 7px}
+.add{position:absolute;right:10px;bottom:10px;width:40px;height:40px;border-radius:50%;background:var(--org);color:#fff;display:grid;place-items:center;box-shadow:0 6px 14px rgba(214,70,20,.35);transition:transform .15s}
+.add:active{transform:scale(.88)}
+.drink .sp{height:22px}
+.pop{animation:pop .4s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{40%{transform:scale(1.25)}}
+.foot{text-align:center;color:var(--soft);font-size:13px;padding:22px 18px 4px}
+/* cart */
+.h2{font-size:28px;margin:20px 18px 4px}
+.sub{color:var(--soft);font-size:14.5px;margin:0 18px}
+.empty{text-align:center;padding:34px 24px}
+.empty img{width:120px;margin:0 auto 14px;animation:peek 4s ease-in-out infinite}
+.empty h3{font-size:21px}.empty p{color:var(--soft);margin:6px 0 18px}
+.big{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;border-radius:18px;background:var(--org);color:#fff;font:800 17px Figtree,sans-serif;text-decoration:none;box-shadow:0 10px 22px rgba(214,70,20,.3);transition:transform .15s}
+.big:active{transform:scale(.97)}
+.big[aria-disabled=true]{background:#cbbcae;box-shadow:none;pointer-events:none}
+.big.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line);box-shadow:none;min-height:48px;font-size:15px}
+.items{margin:14px 18px 0;background:#fff;border-radius:var(--r);padding:4px 14px;box-shadow:0 1px 0 var(--line)}
+.it{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.it:last-child{border:0}
+.it img{width:52px;height:52px;object-fit:contain;flex:none;background:#f6ece1;border-radius:14px;padding:4px}
+.it div{flex:1;font-weight:700;font-size:14.5px;line-height:1.25}
+.it small{display:block;color:var(--soft);font-weight:600;font-size:12.5px;margin-top:2px}
+.qty{display:flex;align-items:center;gap:4px;flex:none;background:var(--paper);border-radius:99px;padding:3px}
+.qty button{width:34px;height:34px;border-radius:50%;background:#fff;font-weight:800;font-size:18px;box-shadow:0 1px 0 var(--line)}
+.qty output{min-width:22px;text-align:center;font:800 15px Figtree,sans-serif}
+.step{margin:12px 18px 0;background:#fff;border-radius:var(--r);padding:16px;box-shadow:0 1px 0 var(--line)}
+.step h3{font-size:17px;display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.step h3 i{font-style:normal;width:28px;height:28px;border-radius:50%;background:var(--milk);color:var(--choc);display:grid;place-items:center;font-size:14px;flex:none}
+.step .chip{background:var(--paper)}
+.step .chip[aria-pressed=true]{background:var(--org);border-color:var(--org);color:#fff}
+.f{display:block;margin-top:12px}
+.f span{display:block;font-size:13px;font-weight:700;color:var(--soft);margin-bottom:6px}
+.f input,.f select{width:100%;min-height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--paper);padding:0 14px;font-size:16px;font-weight:600}
+.f input:focus,.f select:focus{outline:none;border-color:var(--org);background:#fff}
+.send{margin:16px 18px 0;display:grid;gap:10px}
+.warn{color:var(--org2);font-size:13.5px;font-weight:700;text-align:center;min-height:1em}
+details.peek{margin:12px 18px 0;font-size:14px}
+details.peek summary{cursor:pointer;font-weight:700;color:var(--soft);padding:8px 0}
+details.peek pre{white-space:pre-wrap;background:#fff;border-radius:16px;padding:14px;margin:4px 0 0;font:600 13.5px/1.5 Manrope,sans-serif;border:1.5px dashed var(--line)}
+/* info */
+.card{margin:12px 18px 0;background:#fff;border-radius:var(--r);padding:16px;box-shadow:0 1px 0 var(--line)}
+.card h3{font-size:18px;margin-bottom:8px}
+.clock{background:var(--ink);color:#fff;text-align:center;padding:22px 16px}
+.clock small{font-weight:700;opacity:.75}
+.clock b{display:block;font:900 44px/1.1 Figtree,sans-serif;margin:4px 0;letter-spacing:-.02em}
+.row{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;font-weight:600}
+.row b{white-space:nowrap}
+.row.today{background:var(--milk)}
+.br{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.br:last-child{border:0}
+.br .pin{width:40px;height:40px;flex:none;border-radius:14px;background:var(--org);color:#fff;display:grid;place-items:center}
+.br b{display:block;font:800 16px Figtree,sans-serif}
+.br p{color:var(--soft);font-size:13.5px}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.pill{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:99px;border:1.5px solid var(--line);font-weight:700;font-size:14px;text-decoration:none;color:var(--ink);background:var(--paper)}
+.pill.o{background:var(--org);border-color:var(--org);color:#fff}
+/* cart bar + tabs */
+.cartbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--tabh) + env(safe-area-inset-bottom) + 10px);width:min(100% - 24px,436px);z-index:20}
+.cartbar button{width:100%;min-height:56px;border-radius:18px;background:var(--ink);color:#fff;display:flex;align-items:center;gap:12px;padding:0 16px;font-weight:800;box-shadow:0 12px 26px rgba(27,18,13,.3);animation:up .35s cubic-bezier(.3,1.4,.5,1)}
+.cartbar span{flex:1;text-align:left}
+.cartbar em{font-style:normal;background:var(--org);border-radius:99px;padding:6px 12px;font-size:14px}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(100%,460px);z-index:20;background:rgba(255,255,255,.95);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding:6px 10px calc(6px + env(safe-area-inset-bottom))}
+.tab{position:relative;height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:800;color:var(--soft);border-radius:16px}
+.tab svg{width:26px;height:26px}
+.tab[aria-current=page]{color:var(--org)}
+.tab[aria-current=page] .ic{background:#fbe3d9}
+.tab .ic{display:grid;place-items:center;width:52px;height:32px;border-radius:99px;transition:background .2s}
+.badge{position:absolute;top:4px;left:calc(50% + 8px);min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--org);color:#fff;font:800 12px/20px Figtree,sans-serif}
+.badge.pop{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+/* sheets */
+.veil{position:fixed;inset:0;z-index:40;background:rgba(27,18,13,.45);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s}
+.veil.open{opacity:1;pointer-events:auto}
+.sheet{width:min(100%,460px);max-height:90dvh;overflow:auto;background:var(--paper);border-radius:28px 28px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .35s cubic-bezier(.2,1,.3,1)}
+.veil.open .sheet{transform:none}
+.grab{width:44px;height:5px;border-radius:9px;background:var(--milk);margin:0 auto 12px}
+.sheet .ph{height:min(34dvh,260px);border-radius:22px;background:#f6ece1;display:grid;place-items:center}
+.sheet .ph img{height:88%;object-fit:contain;animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-6px) rotate(2deg)}}
+.sheet h2{font-size:26px;margin-top:14px}
+.sheet .d{color:var(--soft);margin-top:4px}
+.sheet .qrow{display:flex;align-items:center;justify-content:space-between;margin:18px 0 14px}
+.sheet .qty button{width:44px;height:44px}
+.sheet .qty output{min-width:34px;font-size:18px}
+.steps{display:grid;gap:10px;margin:14px 0}
+.steps div{display:flex;gap:12px;align-items:flex-start;background:#fff;border-radius:16px;padding:12px 14px;font-size:14.5px}
+.steps b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--org);color:#fff;display:grid;place-items:center;font:800 13px Figtree,sans-serif}
+.fly{position:fixed;z-index:60;width:18px;height:18px;border-radius:50% 50% 50% 0;background:#f2a516;pointer-events:none;box-shadow:inset -3px -3px 0 rgba(0,0,0,.12)}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 14px);transform:translate(-50%,-80px);z-index:70;background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;font-weight:700;font-size:14px;transition:transform .35s cubic-bezier(.3,1.4,.5,1);white-space:nowrap}
+.toast.show{transform:translate(-50%,0)}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <img class="logo" src="img/logo-h-o.png" alt="Amber Coffee" width="91" height="34">
+    <div class="status"><span class="dot" id="dot"></span><span id="stat">...</span></div>
+  </header>
+  <div class="strip check"></div>
+
+  <main>
+    <!-- MENU -->
+    <section class="view" id="v-menu">
+      <div class="hello">
+        <h1 id="hi">Hai! Nak minum apa hari ni?</h1>
+        <p>Setiap air Amber ada madu. Pilih, tekan +, siap.</p>
+        <span class="bub">madu!</span>
+        <img class="fox" src="img/logo-mark-w.png" alt="">
+      </div>
+      <div class="pad">
+        <p class="lbl">Cawangan anda</p>
+        <div class="seg" id="branch"></div>
+      </div>
+      <div class="mini" id="again" hidden><img src="img/logo-mark-o.png" alt=""><div><b>Order sama macam tadi?</b><span id="againTxt"></span></div><button class="go" id="againBtn" type="button">Order lagi</button></div>
+      <div class="mini" id="installCard" hidden><img src="icons/icon-192.png" alt="" style="border-radius:12px"><div><b>Letak Amber kat skrin telefon</b>Buka laju macam app biasa</div><button class="go" id="installBtn" type="button">Pasang</button><button class="x" id="installX" type="button" aria-label="Tutup">×</button></div>
+      <div class="pad"><p class="lbl">Menu</p><div class="seg" id="cats"></div></div>
+      <div class="grid" id="grid"></div>
+      <p class="foot">Harga tertera di kaunter. Bayar guna QR atau tunai.</p>
+    </section>
+
+    <!-- CART -->
+    <section class="view" id="v-bakul" hidden>
+      <h2 class="h2">Bakul anda</h2>
+      <p class="sub" id="cartSub"></p>
+      <div class="empty" id="empty">
+        <img src="img/logo-mark-o.png" alt="">
+        <h3>Bakul masih kosong</h3>
+        <p>Jom pilih air kegemaran dulu.</p>
+        <button class="big" type="button" data-go="menu" style="max-width:240px;margin:0 auto">Tengok menu</button>
+      </div>
+      <div id="full">
+        <div class="items" id="items"></div>
+        <div class="step">
+          <h3><i>1</i>Nak ambil atau kami hantar?</h3>
+          <div class="seg fill" id="mode"><button class="chip" type="button" data-m="0">Ambil sendiri</button><button class="chip" type="button" data-m="1">Hantar ke kolej</button></div>
+          <div id="deliv">
+            <label class="f"><span>Kolej</span><select id="college"></select></label>
+            <label class="f"><span>Blok dan nombor bilik</span><input id="addr" placeholder="Contoh: Blok B, bilik 2-14" autocomplete="off"></label>
+          </div>
+          <p class="note" id="where" style="margin-top:10px;font-size:13.5px;color:var(--soft)"></p>
+        </div>
+        <div class="step">
+          <h3><i>2</i>Bila?</h3>
+          <label class="f" style="margin-top:0"><span id="timeLbl">Masa nak ambil</span><select id="time"></select></label>
+        </div>
+        <div class="step">
+          <h3><i>3</i>Bayar guna</h3>
+          <div class="seg fill" id="pay"><button class="chip" type="button" data-p="QR">QR</button><button class="chip" type="button" data-p="Tunai">Tunai</button></div>
+        </div>
+        <div class="step">
+          <h3><i>4</i>Siapa yang order?</h3>
+          <label class="f" style="margin-top:0"><span>Nama anda</span><input id="name" placeholder="Contoh: Aina" autocomplete="given-name"></label>
+          <label class="f"><span>No. telefon</span><input id="phone" type="tel" inputmode="tel" placeholder="Contoh: 012-345 6789" autocomplete="tel"></label>
+          <p class="lbl" style="margin:14px 0 8px">Hantar order kepada</p>
+          <div class="seg" id="contact" style="flex-wrap:wrap"></div>
+        </div>
+        <details class="peek"><summary>Tengok mesej yang akan dihantar</summary><pre id="msg"></pre></details>
+        <div class="send">
+          <a class="big" id="sendBtn" href="#bakul" aria-disabled="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.3 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 1c.3.1.5.2.5.3.1.2.1.7-.1 1.3Z"/></svg>
+            Hantar order ke WhatsApp</a>
+          <p class="warn" id="warn"></p>
+          <button class="big ghost" type="button" id="copyBtn">Salin mesej order</button>
+          <p class="sub" style="text-align:center;margin:0;font-size:13px">WhatsApp akan terbuka dengan mesej order. Tekan butang hantar dalam WhatsApp, dan kami akan balas untuk sahkan.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- INFO -->
+    <section class="view" id="v-info" hidden>
+      <h2 class="h2">Info kedai</h2>
+      <div class="card clock"><small id="cLbl"></small><b id="cBig"></b><small id="cSub"></small></div>
+      <div class="card"><h3>Waktu buka</h3><div id="hours"></div><p class="sub" style="margin:8px 0 0;font-size:13px">Sama untuk ketiga-tiga cawangan.</p></div>
+      <div class="card"><h3>Cawangan</h3><div id="branches"></div></div>
+      <div class="card"><h3>WhatsApp kami</h3><div id="contacts" class="links"></div></div>
+      <div class="card"><h3>Ikut kami</h3><div class="links"><a class="pill" href="https://instagram.com/ambercoffee_" target="_blank" rel="noopener">Instagram @ambercoffee_</a><a class="pill" href="https://www.tiktok.com/@ambercoffee__" target="_blank" rel="noopener">TikTok @ambercoffee__</a></div></div>
+      <div class="card"><h3>Pasang app ni</h3><p class="sub" style="margin:0 0 12px">Letak Amber di skrin utama telefon. Percuma, tak perlu Play Store atau App Store.</p><button class="big" type="button" id="installBtn2">Cara pasang</button></div>
+      <p class="foot">Amber Coffee · <span id="yr"></span></p>
+    </section>
+  </main>
+
+  <div class="cartbar" id="cartbar" hidden><button type="button" data-go="bakul"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span id="barTxt"></span><em>Tengok bakul</em></button></div>
+
+  <nav class="tabs" aria-label="Menu utama">
+    <button class="tab" type="button" data-go="menu"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9h12v5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5V9Z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M9 3c0 1.5 1.5 1.5 1.5 3M13 3c0 1.5 1.5 1.5 1.5 3"/></svg></span>Menu</button>
+    <button class="tab" type="button" data-go="bakul"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></span>Bakul<span class="badge" id="badge" hidden>0</span></button>
+    <button class="tab" type="button" data-go="info"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>Info</button>
+  </nav>
+
+  <div class="veil" id="dv"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dName">
+    <div class="grab"></div>
+    <div class="ph"><img id="dImg" src="img/logo-mark-o.png" alt=""></div>
+    <h2 id="dName"></h2><p class="d" id="dDesc"></p>
+    <div id="dFlav"><p class="lbl">Pilih perisa</p><div class="seg fill" id="flav"></div></div>
+    <div class="qrow"><b>Berapa cawan?</b><div class="qty"><button type="button" id="dMinus" aria-label="Kurang">−</button><output id="dQty">1</output><button type="button" id="dPlus" aria-label="Tambah">+</button></div></div>
+    <button class="big" type="button" id="dAdd">Masuk bakul</button>
+  </div></div>
+
+  <div class="veil" id="iv"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="iTitle">
+    <div class="grab"></div>
+    <h2 id="iTitle" style="margin-top:4px">Pasang Amber di telefon</h2>
+    <p class="d">Ambil masa 10 saat. Lepas ni Amber ada kat skrin utama macam app lain.</p>
+    <div class="seg fill" id="os" style="margin-top:14px"><button class="chip" type="button" data-os="a">Android</button><button class="chip" type="button" data-os="i">iPhone</button></div>
+    <div class="steps" id="osA">
+      <div><b>1</b><span>Buka link Amber guna <strong>Chrome</strong>.</span></div>
+      <div><b>2</b><span>Tekan butang <strong>Pasang app</strong> di bawah. Kalau tiada, tekan menu <strong>⋮</strong> di atas kanan.</span></div>
+      <div><b>3</b><span>Pilih <strong>Install app</strong> atau <strong>Add to Home screen</strong>, kemudian <strong>Install</strong>.</span></div>
+    </div>
+    <div class="steps" id="osI" hidden>
+      <div><b>1</b><span>Buka link Amber guna <strong>Safari</strong>.</span></div>
+      <div><b>2</b><span>Tekan butang <strong>Share</strong> (kotak dengan anak panah ke atas) di bawah skrin.</span></div>
+      <div><b>3</b><span>Skrol dan pilih <strong>Add to Home Screen</strong>, kemudian <strong>Add</strong>.</span></div>
+    </div>
+    <button class="big" type="button" id="doInstall" hidden>Pasang app sekarang</button>
+    <button class="big ghost" type="button" id="iClose" style="margin-top:10px">Okay, faham</button>
+  </div></div>
+  <div class="toast" id="toast" role="status"></div>
+</div>
+
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const esc = (t) => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  // ---- shop data (same as the website) ----
+  const FLAVS = ["Caramel", "Hazelnut", "Vanilla"];
+  const MENU = [ // photo, name, type, description, tag, has flavour choice
+    ["signature-amber-latte", "Signature Amber Latte", "Kopi", "Latte istimewa Amber, dengan madu", "Signature"],
+    ["flavoured-latte", "Flavoured Latte", "Kopi", "Latte bermadu dengan perisa caramel, hazelnut atau vanilla", "", 1],
+    ["mocha", "Mocha", "Kopi", "Kopi dan coklat dalam satu cawan"],
+    ["mocha-frappe", "Mocha Frappe", "Kopi", "Dikisar sejuk, dengan krim di atas"],
+    ["honey-matcha-latte", "Honey Matcha Latte", "Matcha", "Matcha, susu dan madu"],
+    ["matcha-frappe", "Matcha Frappe", "Matcha", "Matcha dikisar sejuk, dengan krim"],
+    ["chocolate", "Chocolate", "Coklat", "Coklat sejuk yang pekat"],
+    ["flavoured-chocolate", "Flavoured Chocolate", "Coklat", "Coklat dengan perisa caramel, hazelnut atau vanilla", "", 1],
+    ["black-forest-choc", "Black Forest Choc", "Coklat", "Coklat dengan rasa black forest"],
+    ["hazelnut-choc-frappe", "Hazelnut Choc Frappe", "Coklat", "Coklat hazelnut dikisar, dengan krim"]
+  ];
+  const BR = [
+    ["Shah Alam", "Kolej Delima 3, UiTM Shah Alam, Selangor", "Amber Coffee Kolej Delima 3 UiTM Shah Alam"],
+    ["Tapah", "UiTM Kampus Tapah, Perak", "Amber Coffee UiTM Tapah"],
+    ["Puncak Alam", "UiTM Kampus Puncak Alam, Selangor", "Amber Coffee UiTM Puncak Alam"]
+  ];
+  const COLLEGES = [ // same order as BR
+    ["Kolej Anggerik", "Kolej Cemara", "Kolej Delima", "Kolej Kristal", "Kolej Mawar", "Kolej Melati", "Kolej Meranti", "Kolej Perindu", "Kolej Seroja", "Kolej Teratai"],
+    ["Kolej Alpha", "Kolej Beta", "Kolej Gamma"],
+    ["Kolej Angsana", "Kolej Baiduri", "Kolej Casuarina", "Kolej Dahlia", "Kolej Rafflesia", "Kolej Zamrud"]
+  ];
+  // WhatsApp contacts: name, number with country code, number as shown
+  const CONTACTS = [["Akmal", "60108786996", "010-878 6996"], ["Amaan", "60196686140", "019-668 6140"], ["Amirul", "601110770435", "011-1077 0435"]];
+  const OPEN = 16 * 60 + 30;
+  const isWE = (d) => d === 0 || d === 6;
+  const closeOf = (d) => isWE(d) ? 23 * 60 + 30 : 23 * 60;
+  const fmt = (m) => { const h = Math.floor(m / 60), mm = m % 60; return `${h % 12 || 12}:${String(mm).padStart(2, "0")} ${h < 19 ? "ptg" : "mlm"}`; };
+
+  // ---- saved state (this phone only) ----
+  const KEY = "amberApp1";
+  let S = { branch: 0, mode: 0, college: "", addr: "", pay: "QR", name: "", phone: "", contact: 0, cart: {}, last: null, noInstall: false };
+  try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+  const keyOf = (i, f) => f ? `${i}|${f}` : `${i}`;
+  const parse = (k) => { const [i, f] = k.split("|"); return [+i, f || ""]; };
+  const label = (i, f) => f ? `${MENU[i][1]} (${f})` : MENU[i][1];
+  const count = () => Object.values(S.cart).reduce((a, b) => a + b, 0);
+
+  // toast + little haptic tap
+  let tt;
+  const toast = (t) => { const el = $("toast"); el.textContent = t; el.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => el.classList.remove("show"), 1700); };
+  const buzz = () => { try { navigator.vibrate && navigator.vibrate(12); } catch {} };
+
+  // ---- tabs (hash routing: #menu #bakul #info) ----
+  const VIEWS = ["menu", "bakul", "info"];
+  const show = (v) => {
+    if (!VIEWS.includes(v)) v = "menu";
+    VIEWS.forEach(x => { $("v-" + x).hidden = x !== v; });
+    document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-current", t.dataset.go === v ? "page" : "false"));
+    $("cartbar").hidden = v !== "menu" || !count();
+    scrollTo(0, 0);
+  };
+  const go = (v) => { if (location.hash === "#" + v) show(v); else location.hash = v; };
+  addEventListener("hashchange", () => show(location.hash.slice(1)));
+  document.addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (b) go(b.dataset.go); });
+
+  // ---- greeting by time of day ----
+  const hr = new Date().getHours();
+  $("hi").textContent = hr < 12 ? "Selamat pagi! Nak minum apa nanti?" : hr < 19 ? "Hai! Nak minum apa petang ni?" : "Hai! Nak minum apa malam ni?";
+
+  // ---- branch ----
+  const brEl = $("branch");
+  const drawBranch = () => { brEl.innerHTML = BR.map(([n], i) => `<button class="chip" type="button" data-b="${i}" aria-pressed="${i === S.branch}">UiTM ${n}</button>`).join(""); };
+  brEl.addEventListener("click", (e) => {
+    const b = e.target.closest(".chip"); if (!b) return;
+    S.branch = +b.dataset.b; S.college = ""; save(); drawBranch(); fillColleges(); refresh(); buzz();
+  });
+
+  // ---- menu ----
+  let cat = "Semua";
+  const CATS = ["Semua", "Kopi", "Matcha", "Coklat"];
+  const catEl = $("cats"), grid = $("grid");
+  const inCart = (i) => Object.entries(S.cart).reduce((a, [k, q]) => a + (parse(k)[0] === i ? q : 0), 0);
+  const drawCats = () => { catEl.innerHTML = CATS.map(c => `<button class="chip" type="button" data-c="${c}" aria-pressed="${c === cat}">${c}</button>`).join(""); };
+  const drawGrid = () => {
+    grid.innerHTML = MENU.map(([f, n, t, , tag], i) => (cat === "Semua" || cat === t) ? `<div class="drink ${t.toLowerCase()}" data-i="${i}" role="button" tabindex="0" aria-label="${esc(n)}">
+      <div class="ph"><img src="img/${f}.webp" alt="" loading="lazy"></div>${tag ? `<span class="tag">${tag}</span>` : ""}${inCart(i) ? `<span class="n">${inCart(i)}</span>` : ""}
+      <h3>${esc(n)}</h3><small>${t}${MENU[i][5] ? " · 3 perisa" : ""}</small><div class="sp"></div>
+      <button class="add" type="button" data-add="${i}" aria-label="Tambah ${esc(n)}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>` : "").join("");
+  };
+  catEl.addEventListener("click", (e) => { const b = e.target.closest(".chip"); if (!b) return; cat = b.dataset.c; drawCats(); drawGrid(); });
+
+  // honey drop flies from the button to the bag tab
+  const fly = (from) => {
+    if (still || !from || !from.animate) return;
+    const a = from.getBoundingClientRect(), t = document.querySelectorAll(".tab")[1].getBoundingClientRect();
+    const d = document.createElement("div"); d.className = "fly"; document.body.appendChild(d);
+    const x0 = a.left + a.width / 2 - 9, y0 = a.top + a.height / 2 - 9, x1 = t.left + t.width / 2 - 9, y1 = t.top + 10;
+    d.animate([{ transform: `translate(${x0}px,${y0}px) rotate(-45deg) scale(1)` }, { transform: `translate(${(x0 + x1) / 2}px,${Math.min(y0, y1) - 80}px) rotate(-45deg) scale(1.2)`, offset: .45 }, { transform: `translate(${x1}px,${y1}px) rotate(-45deg) scale(.5)` }],
+      { duration: 650, easing: "cubic-bezier(.4,0,.6,1)" }).onfinish = () => d.remove();
+  };
+  const addItem = (i, f, q, from) => {
+    const k = keyOf(i, f); S.cart[k] = Math.min(20, (S.cart[k] || 0) + q); save();
+    fly(from); buzz(); drawGrid(); refresh(true);
+    toast(`${q} ${label(i, f)} masuk bakul`);
+  };
+
+  // drink sheet
+  let cur = 0, dq = 1, flav = FLAVS[0];
+  const dv = $("dv");
+  const openSheet = (v) => { v.classList.add("open"); v.querySelector(".big").focus({ preventScroll: true }); };
+  const closeSheet = (v) => v.classList.remove("open");
+  const openDrink = (i) => {
+    cur = i; dq = 1; flav = FLAVS[0];
+    const [f, n, t, desc] = MENU[i];
+    $("dImg").src = `img/${f}.webp`; $("dImg").alt = n;
+    $("dName").textContent = n; $("dDesc").textContent = `${t} · ${desc}`;
+    $("dFlav").hidden = !MENU[i][5];
+    $("flav").innerHTML = FLAVS.map(x => `<button class="chip" type="button" data-f="${x}" aria-pressed="${x === flav}">${x}</button>`).join("");
+    $("dQty").textContent = dq; openSheet(dv);
+  };
+  $("flav").addEventListener("click", (e) => { const b = e.target.closest(".chip"); if (!b) return; flav = b.dataset.f; [...$("flav").children].forEach(x => x.setAttribute("aria-pressed", x === b)); });
+  $("dMinus").addEventListener("click", () => { dq = Math.max(1, dq - 1); $("dQty").textContent = dq; });
+  $("dPlus").addEventListener("click", () => { dq = Math.min(20, dq + 1); $("dQty").textContent = dq; });
+  $("dAdd").addEventListener("click", (e) => { addItem(cur, MENU[cur][5] ? flav : "", dq, e.currentTarget); closeSheet(dv); });
+  grid.addEventListener("click", (e) => {
+    const add = e.target.closest("[data-add]");
+    if (add) { const i = +add.dataset.add; if (MENU[i][5]) openDrink(i); else { addItem(i, "", 1, add); } return; }
+    const c = e.target.closest(".drink"); if (c) openDrink(+c.dataset.i);
+  });
+  grid.addEventListener("keydown", (e) => { const c = e.target.closest(".drink"); if (c && e.target === c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openDrink(+c.dataset.i); } });
+  document.querySelectorAll(".veil").forEach(v => v.addEventListener("click", (e) => { if (e.target === v) closeSheet(v); }));
+  addEventListener("keydown", (e) => { if (e.key === "Escape") document.querySelectorAll(".veil.open").forEach(closeSheet); });
+
+  // ---- cart + order form ----
+  const items = $("items"), college = $("college"), addr = $("addr"), time = $("time"), nameEl = $("name"), phoneEl = $("phone");
+  const fillColleges = () => {
+    college.innerHTML = COLLEGES[S.branch].map(c => `<option>${c}</option>`).join("");
+    if (COLLEGES[S.branch].includes(S.college)) college.value = S.college; else S.college = college.value;
+  };
+  const fillTimes = () => {
+    const keep = time.value, now = new Date(), d = now.getDay(), m = now.getHours() * 60 + now.getMinutes(), last = closeOf(d), slots = [];
+    const start = m < OPEN ? OPEN : Math.ceil((m + 20) / 30) * 30;
+    for (let x = start; x <= last; x += 30) slots.push(fmt(x));
+    time.innerHTML = [`<option value="">Secepat mungkin</option>`, ...slots.map(t => `<option>${t}</option>`)].join("");
+    if ([...time.options].some(o => o.value === keep)) time.value = keep;
+  };
+  const setSeg = (el, attr, val) => [...el.children].forEach(b => b.setAttribute("aria-pressed", b.dataset[attr] === String(val)));
+  const drawItems = () => {
+    items.innerHTML = Object.entries(S.cart).map(([k, q]) => { const [i, f] = parse(k); return `<div class="it"><img src="img/${MENU[i][0]}.webp" alt=""><div>${esc(MENU[i][1])}${f ? `<small>Perisa ${esc(f)}</small>` : `<small>${MENU[i][2]}</small>`}</div><div class="qty"><button type="button" data-k="${k}" data-d="-1" aria-label="Kurang">−</button><output>${q}</output><button type="button" data-k="${k}" data-d="1" aria-label="Tambah">+</button></div></div>`; }).join("");
+  };
+  const msg = () => {
+    const lines = Object.entries(S.cart).map(([k, q]) => { const [i, f] = parse(k); return `- ${q}x ${label(i, f)}`; });
+    const where = S.mode ? `Hantar ke: ${S.college}, ${S.addr.trim() || "(blok/bilik belum diisi)"}, UiTM ${BR[S.branch][0]}` : `Ambil sendiri di: Amber Coffee UiTM ${BR[S.branch][0]}`;
+    return `Hi Amber Coffee! Saya nak order:\n${lines.join("\n")}\n\nJumlah: ${count()} cawan\n${where}\nMasa: ${time.value || "Secepat mungkin"}\nBayaran: ${S.pay}` +
+      (S.name.trim() ? `\nNama: ${S.name.trim()}` : "") + (S.phone.trim() ? `\nNo. telefon: ${S.phone.trim()}` : "") + `\n\n(Order dari app Amber)`;
+  };
+  const refresh = (bump) => {
+    const n = count();
+    $("badge").hidden = !n; $("badge").textContent = n;
+    if (bump && !still) { const b = $("badge"); b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); }
+    $("barTxt").textContent = `${n} cawan dalam bakul`;
+    $("cartbar").hidden = !n || $("v-menu").hidden;
+    $("empty").hidden = !!n; $("full").hidden = !n;
+    $("cartSub").textContent = n ? `${n} cawan · UiTM ${BR[S.branch][0]}` : "";
+    drawItems();
+    setSeg($("mode"), "m", S.mode); setSeg($("pay"), "p", S.pay); setSeg($("contact"), "c", S.contact);
+    $("deliv").hidden = !S.mode;
+    $("timeLbl").textContent = S.mode ? "Masa nak kami hantar" : "Masa nak ambil";
+    $("where").textContent = S.mode ? "Kami hantar terus ke bilik anda." : `Ambil di kaunter Amber Coffee, UiTM ${BR[S.branch][0]}.`;
+    const missing = !n ? "Pilih sekurang-kurangnya satu air." : S.mode && !S.addr.trim() ? "Isi blok dan nombor bilik dulu ya." : !S.name.trim() ? "Isi nama anda dulu ya." : S.phone.replace(/\D/g, "").length < 9 ? "Isi nombor telefon anda dulu ya." : "";
+    $("warn").textContent = missing;
+    const btn = $("sendBtn");
+    btn.setAttribute("aria-disabled", missing ? "true" : "false");
+    btn.href = missing ? "#bakul" : `https://wa.me/${CONTACTS[S.contact][1]}?text=${encodeURIComponent(msg())}`;
+    if (missing) btn.removeAttribute("target"); else { btn.target = "_blank"; btn.rel = "noopener"; }
+    $("msg").textContent = msg();
+    const L = S.last; $("again").hidden = !L || !!n;
+    if (L) $("againTxt").textContent = Object.entries(L).map(([k, q]) => { const [i, f] = parse(k); return `${q}x ${label(i, f)}`; }).join(", ");
+  };
+  items.addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-k]"); if (!b) return;
+    const k = b.dataset.k, q = (S.cart[k] || 0) + +b.dataset.d;
+    if (q <= 0) delete S.cart[k]; else S.cart[k] = Math.min(20, q);
+    save(); buzz(); drawGrid(); refresh();
+  });
+  $("mode").addEventListener("click", (e) => { const b = e.target.closest(".chip"); if (!b) return; S.mode = +b.dataset.m; save(); refresh(); });
+  $("pay").addEventListener("click", (e) => { const b = e.target.closest(".chip"); if (!b) return; S.pay = b.dataset.p; save(); refresh(); });
+  $("contact").innerHTML = CONTACTS.map(([n, , s], i) => `<button class="chip" type="button" data-c="${i}">${n} · ${s}</button>`).join("");
+  $("contact").addEventListener("click", (e) => { const b = e.target.closest(".chip"); if (!b) return; S.contact = +b.dataset.c; save(); refresh(); });
+  college.addEventListener("change", () => { S.college = college.value; save(); refresh(); });
+  addr.addEventListener("input", () => { S.addr = addr.value; save(); refresh(); });
+  nameEl.addEventListener("input", () => { S.name = nameEl.value; save(); refresh(); });
+  phoneEl.addEventListener("input", () => { S.phone = phoneEl.value; save(); refresh(); });
+  time.addEventListener("change", refresh);
+  $("sendBtn").addEventListener("click", (e) => {
+    if (e.currentTarget.getAttribute("aria-disabled") === "true") { e.preventDefault(); return; }
+    S.last = { ...S.cart }; S.cart = {}; save();
+    setTimeout(() => { drawGrid(); refresh(); toast("Terima kasih! Tekan hantar dalam WhatsApp"); }, 400);
+  });
+  $("copyBtn").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(msg()); toast("Mesej order disalin"); } catch { toast("Tak dapat salin, cuba tekan lama pada mesej"); $("msg").parentElement.open = true; }
+  });
+  $("againBtn").addEventListener("click", () => { S.cart = { ...S.last }; save(); drawGrid(); refresh(true); go("bakul"); });
+
+  // ---- info: hours, branches, contacts ----
+  const DAYS = ["Ahad", "Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu"];
+  const tick = () => {
+    const now = new Date(), d = now.getDay(), m = now.getHours() * 60 + now.getMinutes(), cl = closeOf(d), open = m >= OPEN && m < cl;
+    const before = m < OPEN, left = open ? cl - m : before ? OPEN - m : 24 * 60 - m + OPEN;
+    $("dot").classList.toggle("on", open);
+    $("stat").textContent = open ? `Buka · hingga ${fmt(cl)}` : `Tutup · buka ${fmt(OPEN)}`;
+    $("cLbl").textContent = open ? "Kami tutup dalam" : "Kami buka dalam";
+    $("cBig").textContent = `${Math.floor(left / 60)}j ${String(left % 60).padStart(2, "0")}m`;
+    $("cSub").textContent = open ? `Buka sekarang hingga ${fmt(cl)}` : `${before ? "Hari ini" : "Esok"} pukul ${fmt(OPEN)}`;
+    $("hours").innerHTML = [1, 2, 3, 4, 5, 6, 0].map(x => `<div class="row${x === d ? " today" : ""}"><span>${DAYS[x]}${x === d ? " (hari ini)" : ""}</span><b>${fmt(OPEN)} – ${fmt(closeOf(x))}</b></div>`).join("");
+  };
+  const pin = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>`;
+  $("branches").innerHTML = BR.map(([n, w, q]) => `<div class="br"><span class="pin">${pin}</span><div><b>UiTM ${n}</b><p>${w}</p><div class="links"><a class="pill o" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}" target="_blank" rel="noopener">Google Maps</a><a class="pill" href="https://waze.com/ul?q=${encodeURIComponent(q)}&navigate=yes" target="_blank" rel="noopener">Waze</a></div></div></div>`).join("");
+  $("contacts").innerHTML = CONTACTS.map(([n, num, s]) => `<a class="pill" href="https://wa.me/${num}" target="_blank" rel="noopener">${n} · ${s}</a>`).join("");
+  $("yr").textContent = new Date().getFullYear();
+
+  // ---- install to home screen ----
+  const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  let deferred = null;
+  const iv = $("iv");
+  const pickOS = (o) => { setSeg($("os"), "os", o); $("osA").hidden = o !== "a"; $("osI").hidden = o !== "i"; $("doInstall").hidden = o !== "a" || !deferred; };
+  const openInstall = () => { pickOS(ios ? "i" : "a"); openSheet(iv); };
+  $("os").addEventListener("click", (e) => { const b = e.target.closest(".chip"); if (b) pickOS(b.dataset.os); });
+  $("installBtn").addEventListener("click", openInstall);
+  $("installBtn2").addEventListener("click", openInstall);
+  $("iClose").addEventListener("click", () => closeSheet(iv));
+  $("installX").addEventListener("click", () => { S.noInstall = true; save(); $("installCard").hidden = true; });
+  addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferred = e; if (!standalone && !S.noInstall) $("installCard").hidden = false; });
+  $("doInstall").addEventListener("click", async () => {
+    if (!deferred) return; deferred.prompt();
+    try { const r = await deferred.userChoice; if (r.outcome === "accepted") { toast("Amber dah dipasang!"); $("installCard").hidden = true; closeSheet(iv); } } catch {}
+    deferred = null; $("doInstall").hidden = true;
+  });
+  if (!standalone && !S.noInstall && ios) $("installCard").hidden = false;
+  if (standalone) $("installBtn2").closest(".card").hidden = true;
+  if ("serviceWorker" in navigator) { try { navigator.serviceWorker.register("sw.js").catch(() => {}); } catch {} }
+
+  // ---- start ----
+  addr.value = S.addr; nameEl.value = S.name; phoneEl.value = S.phone;
+  drawBranch(); drawCats(); drawGrid(); fillColleges(); fillTimes(); tick(); refresh();
+  show(location.hash.slice(1));
+  setInterval(() => { tick(); fillTimes(); }, 30000);
+}
+</script>
+</body>
+</html>
