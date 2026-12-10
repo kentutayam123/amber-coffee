@@ -90,8 +90,8 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .mini .go{flex:none;min-height:40px;padding:0 14px;border-radius:99px;background:var(--org);color:#fff;font-weight:800;font-size:14px}
 .mini .x{flex:none;width:32px;height:32px;border-radius:50%;color:var(--soft);font-size:20px;line-height:1}
 .best{flex:0 0 140px;scroll-snap-align:start;background:#fff;border-radius:22px;padding:10px;text-align:left;box-shadow:0 1px 0 var(--line),0 8px 18px rgba(104,70,62,.07);position:relative}
-.best .ph{height:120px;border-radius:16px;background:linear-gradient(160deg,#fbe3d9,#f6ece1);display:grid;place-items:center}
-.best .ph img{height:92%;object-fit:contain;transition:transform .3s var(--spring)}
+.best .ph{height:120px;border-radius:16px;background:linear-gradient(160deg,#fbe3d9,#f6ece1);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.best .ph img{height:92%;width:auto;max-width:100%;object-fit:contain;transition:transform .3s var(--spring)}
 .best:active .ph img{transform:scale(.92) rotate(-4deg)}
 .best b{display:block;font:800 14px/1.2 Figtree,sans-serif;margin:8px 2px 0}
 .best .rk{position:absolute;left:16px;top:16px;background:#fff;color:var(--org);font:900 12px Figtree,sans-serif;padding:3px 8px;border-radius:99px;box-shadow:0 2px 6px rgba(0,0,0,.08)}
@@ -228,8 +228,8 @@ details.peek pre{white-space:pre-wrap;background:#fff;border-radius:16px;padding
 .sheet{width:min(100%,460px);max-height:92dvh;overflow:auto;background:var(--paper);border-radius:28px 28px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .4s cubic-bezier(.2,1,.3,1)}
 .veil.open .sheet{transform:none}
 .grab{width:44px;height:5px;border-radius:9px;background:var(--milk);margin:0 auto 12px}
-.sheet .ph{height:min(34dvh,260px);border-radius:22px;background:#f6ece1;display:grid;place-items:center}
-.sheet .ph img{height:88%;object-fit:contain;animation:float 3s ease-in-out infinite}
+.sheet .ph{height:min(34dvh,260px);border-radius:22px;background:#f6ece1;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.sheet .ph img{height:88%;max-width:90%;width:auto;object-fit:contain;animation:float 3s ease-in-out infinite}
 @keyframes float{50%{transform:translateY(-6px) rotate(2deg)}}
 .sheet h2{font-size:26px;margin-top:14px}
 .sheet .d{color:var(--soft);margin-top:4px}
